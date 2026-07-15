@@ -1,0 +1,133 @@
+<div class="users-roles-container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">User & Role Management</h1>
+      <p class="page-subtitle">Assign system access permissions and manage security roles</p>
+    </div>
+  </div>
+
+  <!-- Notification Banner -->
+  <div class="alert alert-success" *ngIf="roleChangeSuccess">
+    <span class="alert-icon">✨</span>
+    <span>{{ roleChangeSuccess }}</span>
+  </div>
+  <div class="alert alert-error" *ngIf="roleChangeError">
+    <span class="alert-icon">⚠️</span>
+    <span>{{ roleChangeError }}</span>
+  </div>
+
+  <!-- Grid Layout -->
+  <div class="roles-split-grid">
+    <!-- User Management Card -->
+    <div class="content-card">
+      <div class="card-header">
+        <h2>System Users</h2>
+        <span class="badge badge-info">{{ users.length }} Users Registered</span>
+      </div>
+
+      <div class="loader-container" *ngIf="isLoadingUsers">
+        <div class="loader"></div>
+        <p>Loading users...</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="!isLoadingUsers">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Current Role</th>
+              <th>Change Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let user of users">
+              <td>{{ user.id }}</td>
+              <td class="bold">{{ user.username }}</td>
+              <td>
+                <span class="badge" 
+                  [class.badge-primary]="user.roleName === 'Admin'" 
+                  [class.badge-success]="user.roleName === 'Manager'" 
+                  [class.badge-secondary]="user.roleName === 'User'">
+                  {{ user.roleName }}
+                </span>
+              </td>
+              <td>
+                <select [value]="user.roleId" (change)="onRoleChange(user, $event)" class="form-select select-sm">
+                  <option *ngFor="let role of roles" [value]="role.id">
+                    {{ role.name }}
+                  </option>
+                </select>
+              </td>
+            </tr>
+            <tr *ngIf="users.length === 0">
+              <td colspan="4" class="text-center py-4">No users found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Role List and Create Role Card -->
+    <div class="sidebar-cards-wrapper">
+      <!-- Create Role -->
+      <div class="content-card">
+        <div class="card-header">
+          <h2>Create New Role</h2>
+        </div>
+        <form (ngSubmit)="onCreateRole()" class="role-form">
+          <div class="form-group">
+            <label for="roleName">Role Name</label>
+            <input 
+              type="text" 
+              id="roleName" 
+              name="roleName" 
+              [(ngModel)]="newRoleName" 
+              placeholder="e.g. Supervisor" 
+              class="form-control"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Add Role</button>
+          
+          <div class="alert alert-error mt-3" *ngIf="createRoleError">
+            <span>{{ createRoleError }}</span>
+          </div>
+          <div class="alert alert-success mt-3" *ngIf="createRoleSuccess">
+            <span>{{ createRoleSuccess }}</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Role List -->
+      <div class="content-card">
+        <div class="card-header">
+          <h2>Defined Roles</h2>
+        </div>
+        
+        <div class="loader-container" *ngIf="isLoadingRoles">
+          <div class="loader"></div>
+        </div>
+
+        <div class="roles-list-wrapper" *ngIf="!isLoadingRoles">
+          <div class="role-item" *ngFor="let role of roles">
+            <div class="role-info">
+              <span class="role-dot" 
+                [style.background-color]="role.id === 1 ? '#8b5cf6' : role.id === 2 ? '#10b981' : '#6b7280'">
+              </span>
+              <span class="bold">{{ role.name }}</span>
+              <span class="badge badge-sm badge-pill" *ngIf="role.id <= 3">System</span>
+            </div>
+            <button 
+              *ngIf="role.id > 3" 
+              (click)="onDeleteRole(role)" 
+              class="btn-icon-danger" 
+              title="Delete Role">
+              🗑️
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

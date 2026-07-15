@@ -1,0 +1,193 @@
+<div class="products-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Product Management</h1>
+      <p class="page-subtitle">Add, edit, or delete items from the product catalog</p>
+    </div>
+    <div class="header-actions" *ngIf="authService.isManager()">
+      <button (click)="openAddModal()" class="btn btn-primary flex-center">
+        <span>➕ Add Product</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="controls-bar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="onSearchChange()" 
+        placeholder="Search code, name, category..." 
+        class="form-control search-input"
+      />
+    </div>
+    
+    <div class="filter-box">
+      <select 
+        [(ngModel)]="selectedCategory" 
+        (change)="onCategoryFilterChange()" 
+        class="form-select"
+      >
+        <option value="">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="loader"></div>
+    <p>Loading catalog...</p>
+  </div>
+
+  <!-- Empty Catalog -->
+  <div class="empty-state" *ngIf="!isLoading && filteredProducts.length === 0">
+    <div class="empty-icon">📦</div>
+    <h3>No products found</h3>
+    <p>Try refining your search or add a new product to get started.</p>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid" *ngIf="!isLoading && filteredProducts.length > 0">
+    <div class="product-card" *ngFor="let product of filteredProducts">
+      <div class="product-image-wrapper">
+        <img *ngIf="product.productImage" [src]="'http://localhost:5122' + product.productImage" alt="product image" />
+        <div *ngIf="!product.productImage" class="img-placeholder">📦</div>
+        <span class="product-code-badge">{{ product.productCode }}</span>
+      </div>
+
+      <div class="product-info">
+        <span class="product-cat">{{ product.category }}</span>
+        <h3 class="product-name bold" [title]="product.productName">{{ product.productName }}</h3>
+        
+        <div class="product-meta">
+          <div class="meta-item">
+            <span class="meta-label">MRP</span>
+            <span class="meta-value bold">{{ product.mrp | currency:'INR':'symbol':'1.2-2' }}</span>
+          </div>
+          <div class="meta-item text-right">
+            <span class="meta-label">Unit</span>
+            <span class="meta-value text-muted">{{ product.unit }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="product-actions" *ngIf="authService.isManager()">
+        <button (click)="openEditModal(product)" class="btn btn-sm btn-secondary flex-1">Edit</button>
+        <button (click)="onDeleteProduct(product)" class="btn btn-sm btn-danger-outline">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Form Overlay -->
+  <div class="modal-overlay" *ngIf="showFormModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>{{ modalTitle }}</h2>
+        <button (click)="closeModal()" class="btn-close-modal">×</button>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="modal-form">
+        <!-- Error / Success messages -->
+        <div class="alert alert-error" *ngIf="errorMessage">
+          <span>{{ errorMessage }}</span>
+        </div>
+        <div class="alert alert-success" *ngIf="successMessage">
+          <span>{{ successMessage }}</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="pName">Product Name *</label>
+            <input 
+              type="text" 
+              id="pName" 
+              name="pName" 
+              [(ngModel)]="productName" 
+              placeholder="e.g. Wireless Mouse" 
+              class="form-control"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row split">
+          <div class="form-group">
+            <label for="pCategory">Category *</label>
+            <input 
+              type="text" 
+              id="pCategory" 
+              name="pCategory" 
+              [(ngModel)]="category" 
+              placeholder="e.g. Electronics" 
+              class="form-control"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="pUnit">Unit *</label>
+            <input 
+              type="text" 
+              id="pUnit" 
+              name="pUnit" 
+              [(ngModel)]="unit" 
+              placeholder="e.g. Pcs, Box, kg" 
+              class="form-control"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row split">
+          <div class="form-group">
+            <label for="pMrp">MRP (Price) *</label>
+            <input 
+              type="number" 
+              id="pMrp" 
+              name="pMrp" 
+              [(ngModel)]="mrp" 
+              placeholder="0.00" 
+              class="form-control"
+              required
+              min="0.01"
+              step="0.01"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="pImage">Product Image</label>
+            <div class="file-input-wrapper">
+              <input 
+                type="file" 
+                id="pImage" 
+                (change)="onFileSelected($event)" 
+                accept="image/*"
+                class="file-input-hidden"
+              />
+              <label for="pImage" class="btn btn-secondary btn-file-trigger">Choose File</label>
+              <span class="file-name" *ngIf="selectedFile">{{ selectedFile.name }}</span>
+              <span class="file-name text-muted" *ngIf="!selectedFile">No file chosen</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Image Preview -->
+        <div class="image-preview-container" *ngIf="imagePreview">
+          <p class="preview-label">Image Preview</p>
+          <div class="preview-box">
+            <img [src]="imagePreview" alt="Selected Preview" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

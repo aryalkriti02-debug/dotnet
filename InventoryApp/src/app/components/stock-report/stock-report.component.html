@@ -1,0 +1,167 @@
+<div class="report-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Stock Report</h1>
+      <p class="page-subtitle">Aggregate view of inventory levels and transaction history</p>
+    </div>
+    <div class="header-actions">
+      <button (click)="loadReport()" class="btn btn-secondary flex-center">
+        <span>🔄 Refresh Report</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="controls-bar">
+    <!-- Search Box -->
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input 
+        type="text" 
+        [(ngModel)]="searchTerm" 
+        (ngModelChange)="onFilterChange()" 
+        placeholder="Search code, name, category..." 
+        class="form-control search-input"
+      />
+    </div>
+    
+    <!-- Filters Row -->
+    <div class="filters-row-group">
+      <!-- Category Filter -->
+      <select 
+        [(ngModel)]="selectedCategory" 
+        (change)="onFilterChange()" 
+        class="form-select"
+      >
+        <option value="">All Categories</option>
+        <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+      </select>
+
+      <!-- Stock status filter -->
+      <select 
+        [(ngModel)]="stockFilter" 
+        (change)="onFilterChange()" 
+        class="form-select"
+      >
+        <option value="all">All Stock Statuses</option>
+        <option value="instock">In Stock (>= 10)</option>
+        <option value="low">Low Stock (< 10)</option>
+        <option value="outofstock">Out of Stock (= 0)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="loader"></div>
+    <p>Generating report...</p>
+  </div>
+
+  <!-- Content Card holding Table -->
+  <div class="content-card" *ngIf="!isLoading">
+    <div class="table-responsive">
+      <table class="data-table table-hover">
+        <thead>
+          <tr>
+            <th>Product Code</th>
+            <th>Image</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>MRP</th>
+            <th class="text-center">Total In</th>
+            <th class="text-center">Total Out</th>
+            <th class="text-center">Current Stock</th>
+            <th class="text-center">History</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of filteredItems" (click)="openHistoryModal(item)" class="clickable-row">
+            <td>
+              <span class="code-text bold">{{ item.productCode }}</span>
+            </td>
+            <td>
+              <div class="table-img-wrapper">
+                <img *ngIf="item.productImage" [src]="'http://localhost:5122' + item.productImage" alt="product thumbnail" />
+                <span *ngIf="!item.productImage" class="table-placeholder-icon">📦</span>
+              </div>
+            </td>
+            <td class="bold">{{ item.productName }}</td>
+            <td>{{ item.category }}</td>
+            <td class="bold">{{ item.mrp | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td class="text-center text-success bold">{{ item.totalIn }}</td>
+            <td class="text-center text-danger bold">{{ item.totalOut }}</td>
+            <td class="text-center">
+              <span class="stock-status-badge"
+                [class.stock-ok]="item.netStock >= 10"
+                [class.stock-low]="item.netStock > 0 && item.netStock < 10"
+                [class.stock-empty]="item.netStock === 0">
+                {{ item.netStock }} {{ item.unit }}
+              </span>
+            </td>
+            <td class="text-center">
+              <button class="btn-history-view" (click)="$event.stopPropagation(); openHistoryModal(item)">
+                📋
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="filteredItems.length === 0">
+            <td colspan="9" class="text-center py-4 text-muted">No stock data matching filters.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- History Modal Overlay -->
+  <div class="modal-overlay" *ngIf="showHistoryModal">
+    <div class="modal-card max-w-700">
+      <div class="modal-header">
+        <div>
+          <h2>Transaction History</h2>
+          <p class="modal-subtitle">{{ selectedProductName }} ({{ selectedProductCode }})</p>
+        </div>
+        <button (click)="closeHistoryModal()" class="btn-close-modal">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="loader-container" *ngIf="isLoadingHistory">
+          <div class="loader"></div>
+          <p>Fetching logs...</p>
+        </div>
+
+        <div class="table-responsive" *ngIf="!isLoadingHistory">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date & Time</th>
+                <th>Type</th>
+                <th class="text-center">Quantity</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let tx of selectedProductHistory">
+                <td>{{ tx.transactionDate | date:'medium' }}</td>
+                <td>
+                  <span class="badge" [class.badge-success]="tx.type === 'IN'" [class.badge-danger]="tx.type === 'OUT'">
+                    {{ tx.type }}
+                  </span>
+                </td>
+                <td class="text-center bold">{{ tx.quantity }}</td>
+                <td class="text-muted">{{ tx.remarks || '-' }}</td>
+              </tr>
+              <tr *ngIf="selectedProductHistory.length === 0">
+                <td colspan="4" class="text-center py-4">No stock transactions found for this product.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <div class="modal-footer">
+        <button (click)="closeHistoryModal()" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

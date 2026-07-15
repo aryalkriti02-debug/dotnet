@@ -1,0 +1,69 @@
+<div class="login-wrapper">
+  <div class="glow-bg"></div>
+  <div class="login-container">
+    <div class="login-header">
+      <div class="logo-icon">📦</div>
+      <h1>INVENIO</h1>
+      <p class="subtitle">{{ isLoginMode ? 'Sign in to access your dashboard' : 'Create an inventory manager account' }}</p>
+    </div>
+
+    <!-- Alert Messages -->
+    <div class="alert alert-error" *ngIf="errorMessage">
+      <span class="alert-icon">⚠️</span>
+      <span class="alert-text">{{ errorMessage }}</span>
+    </div>
+    <div class="alert alert-success" *ngIf="successMessage">
+      <span class="alert-icon">✨</span>
+      <span class="alert-text">{{ successMessage }}</span>
+    </div>
+
+    <form (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input 
+            type="text" 
+            id="username" 
+            name="username" 
+            [(ngModel)]="username" 
+            placeholder="Enter username" 
+            required 
+            autocomplete="off"
+            [disabled]="isLoading"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🔒</span>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            [(ngModel)]="password" 
+            placeholder="Enter password" 
+            required
+            [disabled]="isLoading"
+          />
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="isLoading">
+        <span *ngIf="!isLoading">{{ isLoginMode ? 'Sign In' : 'Sign Up' }}</span>
+        <span *ngIf="isLoading" class="spinner"></span>
+      </button>
+
+      <div class="toggle-mode">
+        <span>{{ isLoginMode ? "Don't have an account?" : "Already have an account?" }}</span>
+        <a (click)="toggleMode()" class="toggle-link">{{ isLoginMode ? 'Sign up here' : 'Sign in here' }}</a>
+      </div>
+    </form>
+
+    <div class="default-creds" *ngIf="isLoginMode">
+      <p>💡 Demo Admin: <strong>admin</strong> / <strong>Admin123!</strong></p>
+    </div>
+  </div>
+</div>

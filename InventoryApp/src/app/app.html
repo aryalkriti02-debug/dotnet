@@ -1,0 +1,75 @@
+<!-- Login Layout -->
+<ng-container *ngIf="!authService.currentUserValue">
+  <router-outlet></router-outlet>
+</ng-container>
+
+<!-- Logged In Layout -->
+<ng-container *ngIf="authService.currentUserValue">
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-logo-icon">📦</span>
+        <h1 class="sidebar-title">INVENIO</h1>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li>
+            <a routerLink="/dashboard" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">📊</span>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/products" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">🏷️</span>
+              <span>Products Catalog</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/stock" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">🔄</span>
+              <span>Stock Movement</span>
+            </a>
+          </li>
+          <li>
+            <a routerLink="/stock-report" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">📋</span>
+              <span>Stock Report</span>
+            </a>
+          </li>
+          <li *ngIf="authService.isAdmin()">
+            <a routerLink="/users-roles" routerLinkActive="active" class="nav-link">
+              <span class="nav-icon">⚙️</span>
+              <span>Users & Roles</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar User Footer -->
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar">
+            {{ authService.currentUserValue.username.substring(0, 2).toUpperCase() }}
+          </div>
+          <div class="user-details">
+            <span class="username bold">{{ authService.currentUserValue.username }}</span>
+            <span class="user-role">{{ authService.currentUserValue.roleName }}</span>
+          </div>
+        </div>
+        <button (click)="authService.logout()" class="btn-logout" title="Sign Out">
+          🚪 Logout
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Container -->
+    <main class="app-main-content">
+      <div class="main-inner-content">
+        <router-outlet></router-outlet>
+      </div>
+    </main>
+  </div>
+</ng-container>

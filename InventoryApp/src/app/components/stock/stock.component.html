@@ -1,0 +1,155 @@
+<div class="stock-container">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Stock Management</h1>
+      <p class="page-subtitle">Log stock inflow and outflow transactions</p>
+    </div>
+  </div>
+
+  <!-- Notification Banner -->
+  <div class="alert alert-success" *ngIf="successMessage">
+    <span class="alert-icon">✨</span>
+    <span>{{ successMessage }}</span>
+  </div>
+  <div class="alert alert-error" *ngIf="errorMessage">
+    <span class="alert-icon">⚠️</span>
+    <span>{{ errorMessage }}</span>
+  </div>
+
+  <!-- Grid Split Layout -->
+  <div class="stock-split-grid">
+    <!-- Log Transaction Card -->
+    <div class="content-card">
+      <div class="card-header">
+        <h2>Record Stock Movement</h2>
+      </div>
+
+      <div class="loader-container" *ngIf="isLoading">
+        <div class="loader"></div>
+        <p>Loading products...</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" class="stock-form" *ngIf="!isLoading">
+        <!-- Product Selection -->
+        <div class="form-group">
+          <label for="productId">Select Product *</label>
+          <select 
+            id="productId" 
+            name="productId" 
+            [(ngModel)]="selectedProductId" 
+            (change)="onProductSelect()" 
+            class="form-select"
+            required
+          >
+            <option [value]="null" disabled selected>-- Select a Product --</option>
+            <option *ngFor="let p of products" [value]="p.id">
+              {{ p.productName }} ({{ p.productCode }})
+            </option>
+          </select>
+        </div>
+
+        <!-- Live Stock Indicator -->
+        <div class="stock-indicator" *ngIf="selectedProductId !== null && selectedProductStock !== null">
+          <span class="indicator-label">Available Stock:</span>
+          <span class="indicator-value" 
+            [class.text-success]="selectedProductStock >= 10" 
+            [class.text-warning]="selectedProductStock > 0 && selectedProductStock < 10" 
+            [class.text-danger]="selectedProductStock === 0">
+            {{ selectedProductStock }} {{ selectedProductUnit }}
+          </span>
+        </div>
+
+        <!-- Transaction Type Radio Buttons -->
+        <div class="form-group">
+          <label>Transaction Type *</label>
+          <div class="type-toggle-group">
+            <label class="toggle-btn" [class.active-in]="type === 'IN'">
+              <input type="radio" name="txType" [(ngModel)]="type" value="IN" />
+              <span>📥 Stock IN</span>
+            </label>
+            <label class="toggle-btn" [class.active-out]="type === 'OUT'">
+              <input type="radio" name="txType" [(ngModel)]="type" value="OUT" />
+              <span>📤 Stock OUT</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Quantity and Unit Row -->
+        <div class="form-row split">
+          <div class="form-group">
+            <label for="qty">Quantity *</label>
+            <div class="qty-wrapper">
+              <input 
+                type="number" 
+                id="qty" 
+                name="qty" 
+                [(ngModel)]="quantity" 
+                min="1" 
+                class="form-control"
+                required
+              />
+              <span class="qty-unit" *ngIf="selectedProductUnit">{{ selectedProductUnit }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Remarks -->
+        <div class="form-group">
+          <label for="remarks">Remarks / Description</label>
+          <textarea 
+            id="remarks" 
+            name="remarks" 
+            [(ngModel)]="remarks" 
+            placeholder="e.g. Received from Supplier / Sold to Customer" 
+            class="form-control text-area"
+            rows="3"
+          ></textarea>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="isSubmitting">
+          <span *ngIf="!isSubmitting">Log Stock Transaction</span>
+          <span *ngIf="isSubmitting" class="spinner"></span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Recent Log Card -->
+    <div class="content-card">
+      <div class="card-header">
+        <h2>Stock Movement Log</h2>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Product</th>
+              <th>Type</th>
+              <th>Qty</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let tx of transactions.slice(0, 8)">
+              <td>{{ tx.transactionDate | date:'MM/dd HH:mm' }}</td>
+              <td class="bold">{{ tx.productName }}</td>
+              <td>
+                <span class="badge" [class.badge-success]="tx.type === 'IN'" [class.badge-danger]="tx.type === 'OUT'">
+                  {{ tx.type }}
+                </span>
+              </td>
+              <td class="bold">{{ tx.quantity }}</td>
+              <td class="text-muted text-sm">{{ tx.remarks || '-' }}</td>
+            </tr>
+            <tr *ngIf="transactions.length === 0">
+              <td colspan="5" class="text-center py-4">No transactions recorded yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
